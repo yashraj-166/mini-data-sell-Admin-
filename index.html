@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DataSell Pro – Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --or:#ff7a00;--orl:#ff9a00;--pale:#fff4e8;--glow:rgba(255,122,0,.15);
+  --gr:#22c55e;--rd:#ef4444;--gd:#f5c518;--bl:#3b82f6;
+  --bg:#f2f2f2;--card:#fff;
+  --t1:#111;--t2:#555;--t3:#999;--bdr:#e5e5e5;
+  --sh:0 2px 12px rgba(0,0,0,.07);--shm:0 6px 28px rgba(0,0,0,.1);
+  --sho:0 6px 28px rgba(255,122,0,.28);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color:var(--t1);}
+@keyframes su{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.78);opacity:0}80%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:var(--sho)}50%{box-shadow:0 8px 44px rgba(255,122,0,.5)}}
+.spin{display:inline-block;width:14px;height:14px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+
+/* AUTH */
+#auth-pg{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#fff9f3,#fff,#fff5e0);padding:24px;position:relative;overflow:hidden;}
+#auth-pg::before{content:'';position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,122,0,.09),transparent 68%);top:-90px;right:-80px;}
+.auth-card{background:#fff;border-radius:26px;padding:36px 30px;width:100%;max-width:400px;
+  box-shadow:0 16px 60px rgba(0,0,0,.1);position:relative;z-index:1;animation:su .4s ease;}
+.auth-brand{text-align:center;margin-bottom:26px;}
+.auth-ico{width:72px;height:72px;background:linear-gradient(135deg,var(--or),var(--orl));
+  border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:32px;
+  margin-bottom:10px;box-shadow:var(--sho);animation:pulse 2.5s ease-in-out infinite;}
+.auth-brand h1{font-size:21px;font-weight:900;color:var(--t1);}
+.auth-brand p{font-size:12px;color:var(--t3);font-weight:600;margin-top:2px;}
+.ig{margin-bottom:13px;}
+.ig label{display:block;font-size:11px;font-weight:800;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.ig input,.ig select,.ig textarea{width:100%;padding:12px 15px;border:2px solid var(--bdr);border-radius:13px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;color:var(--t1);outline:none;
+  transition:border-color .2s,box-shadow .2s;background:#fff;resize:vertical;}
+.ig input:focus,.ig select:focus,.ig textarea:focus{border-color:var(--or);box-shadow:0 0 0 3px var(--glow);}
+.btn-prim{width:100%;padding:14px;background:linear-gradient(135deg,var(--or),var(--orl));border:none;
+  border-radius:13px;color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;transition:all .25s;box-shadow:var(--sho);}
+.btn-prim:hover:not(:disabled){transform:translateY(-2px);}
+.btn-prim:disabled{opacity:.65;cursor:not-allowed;transform:none;}
+.auth-err{background:#fef2f2;color:var(--rd);font-size:13px;font-weight:700;padding:10px;border-radius:10px;text-align:center;margin-top:10px;display:none;}
+
+/* PANEL */
+#admin-pg{display:none;min-height:100vh;}
+.topbar{background:#fff;height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;box-shadow:var(--sh);position:sticky;top:0;z-index:200;}
+.tb-left{display:flex;align-items:center;gap:10px;}
+.tb-ico{width:36px;height:36px;background:linear-gradient(135deg,var(--or),var(--orl));border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;}
+.tb-name{font-size:16px;font-weight:900;color:var(--t1);}
+.tb-badge{background:var(--pale);color:var(--or);border-radius:20px;padding:5px 13px;font-size:11px;font-weight:800;}
+.btn-logout{padding:8px 16px;border:2px solid var(--or);background:transparent;border-radius:10px;
+  color:var(--or);font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{background:var(--or);color:#fff;}
+
+/* NAV TABS */
+.nav-tabs{background:#fff;border-bottom:2px solid var(--bdr);display:flex;overflow-x:auto;padding:0 16px;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:14px 18px;border:none;background:transparent;font-family:'Nunito',sans-serif;
+  font-size:13px;font-weight:800;color:var(--t3);cursor:pointer;white-space:nowrap;
+  border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.nav-tab.act{color:var(--or);border-bottom-color:var(--or);}
+
+/* CONTENT */
+.content{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
+.pg{display:none;animation:su .35s ease;}
+.pg.act{display:block;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:#fff;border-radius:16px;padding:20px;box-shadow:var(--sh);position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,var(--or),var(--orl));top:-20px;right:-20px;opacity:.08;}
+.sc-ico{font-size:26px;margin-bottom:10px;display:block;}
+.sc-lbl{font-size:11px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.sc-val{font-size:30px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--t1);}
+.sc-val.or{background:linear-gradient(135deg,var(--or),var(--orl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* SECTION */
+.section{background:#fff;border-radius:18px;padding:22px;box-shadow:var(--sh);margin-bottom:20px;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.sec-hd h2{font-size:16px;font-weight:900;}
+.sec-hd h2 span{background:linear-gradient(135deg,var(--or),var(--orl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1.5px solid var(--bdr);}
+table{width:100%;border-collapse:collapse;min-width:650px;}
+thead th{background:#f8f8f8;padding:12px 14px;text-align:left;font-size:11px;font-weight:800;
+  color:var(--t3);text-transform:uppercase;letter-spacing:.7px;border-bottom:1.5px solid var(--bdr);}
+tbody td{padding:13px 14px;font-size:13px;border-bottom:1px solid var(--bdr);color:var(--t2);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#fafafa;}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+.st-badge{font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;text-transform:uppercase;white-space:nowrap;}
+.st-pending{background:var(--pale);color:var(--or);}
+.st-success{background:#f0fdf4;color:var(--gr);}
+.st-rejected{background:#fef2f2;color:var(--rd);}
+.act-btns{display:flex;gap:7px;flex-wrap:wrap;}
+.btn-approve{padding:6px 13px;background:linear-gradient(135deg,var(--gr),#16a34a);border:none;border-radius:8px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s;}
+.btn-reject{padding:6px 13px;background:linear-gradient(135deg,var(--rd),#dc2626);border:none;border-radius:8px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s;}
+.btn-approve:hover:not(:disabled),.btn-reject:hover:not(:disabled){transform:translateY(-1px);}
+.btn-approve:disabled,.btn-reject:disabled{opacity:.4;cursor:not-allowed;}
+
+/* SEARCH */
+.search-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.search-row input{flex:1;min-width:200px;padding:12px 16px;border:2px solid var(--bdr);border-radius:13px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;outline:none;transition:border-color .2s;}
+.search-row input:focus{border-color:var(--or);}
+.btn-search{padding:12px 22px;background:linear-gradient(135deg,var(--or),var(--orl));border:none;
+  border-radius:13px;color:#fff;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;}
+
+/* USER PROFILE */
+#user-profile{display:none;background:#f8f8f8;border-radius:14px;padding:18px;border:1.5px solid var(--bdr);animation:pop .3s ease;}
+.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.prof-item{background:#fff;border-radius:12px;padding:14px;box-shadow:var(--sh);}
+.prof-item label{display:block;font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.prof-item .pv{font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;word-break:break-all;}
+.acts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.act-card{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--sh);}
+.act-card h4{font-size:12px;font-weight:800;margin-bottom:10px;color:var(--t1);}
+.ir{display:flex;gap:8px;}
+.ir input,.ir select{flex:1;padding:10px 12px;border:2px solid var(--bdr);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;transition:border-color .2s;background:#fff;}
+.ir input:focus,.ir select:focus{border-color:var(--or);}
+.btn-act{padding:10px 16px;background:linear-gradient(135deg,var(--or),var(--orl));border:none;border-radius:10px;
+  color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.btn-act:hover:not(:disabled){transform:translateY(-1px);}
+.btn-act.gr{background:linear-gradient(135deg,var(--gr),#16a34a);}
+.btn-act.rd{background:linear-gradient(135deg,var(--rd),#dc2626);}
+.btn-act.fw{width:100%;padding:12px;}
+.vip-acts{grid-column:1/-1;}
+.vip-fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.vip-fg input,.vip-fg select{padding:10px 12px;border:2px solid var(--bdr);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;outline:none;background:#fff;transition:border-color .2s;}
+.vip-fg input:focus,.vip-fg select:focus{border-color:var(--or);}
+
+/* QR SECTION */
+.qr-preview{text-align:center;margin-bottom:14px;}
+.qr-preview img{width:160px;height:160px;object-fit:contain;border-radius:12px;border:2px solid var(--bdr);}
+.qr-preview p{font-size:12px;color:var(--t3);font-weight:700;margin-top:6px;}
+
+/* NOTIFICATION SECTION */
+.notif-target-toggle{display:flex;gap:10px;margin-bottom:14px;}
+.nt-btn{flex:1;padding:10px;border:2px solid var(--bdr);border-radius:10px;background:#fff;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;color:var(--t2);}
+.nt-btn.act{border-color:var(--or);background:var(--pale);color:var(--or);}
+
+/* EMPTY */
+.empty{text-align:center;padding:30px 16px;color:var(--t3);}
+.empty .ei{font-size:34px;margin-bottom:8px;}
+.empty p{font-size:13px;font-weight:700;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:#1a1a2e;color:#fff;padding:12px 22px;border-radius:28px;font-size:13px;font-weight:700;
+  z-index:9999;transition:transform .35s cubic-bezier(.4,0,.2,1);white-space:nowrap;max-width:88vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ts{background:#15803d;}.toast.te{background:#dc2626;}
+
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .prof-grid{grid-template-columns:1fr 1fr;}
+  .acts-grid{grid-template-columns:1fr;}
+  .vip-acts{grid-column:unset;}
+  .vip-fg{grid-template-columns:1fr 1fr;}
+  .topbar{padding:0 14px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH ══════════ -->
+<div id="auth-pg">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-ico">🛡️</div>
+      <h1>Admin Panel</h1>
+      <p>DataSell Pro Management</p>
+    </div>
+    <div class="ig"><label>Admin Email</label>
+      <input type="email" id="a-email" placeholder="kavitasushil825@gmail.com" onkeydown="if(event.key==='Enter')adminLogin()"/></div>
+    <div class="ig"><label>Password</label>
+      <input type="password" id="a-pass" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminLogin()"/></div>
+    <button class="btn-prim" id="a-login-btn" onclick="adminLogin()">Login to Admin</button>
+    <div class="auth-err" id="a-err"></div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<div id="admin-pg">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-ico">🛡️</div>
+      <span class="tb-name">Admin Panel</span>
+      <span class="tb-badge">⚡ Super Admin</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn-logout" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab act" onclick="showPg('dashboard',this)">📊 Dashboard</button>
+    <button class="nav-tab" onclick="showPg('vip-requests',this)">👑 VIP Requests</button>
+    <button class="nav-tab" onclick="showPg('withdraws',this)">💳 Withdrawals</button>
+    <button class="nav-tab" onclick="showPg('users',this)">👤 Users</button>
+    <button class="nav-tab" onclick="showPg('qr-settings',this)">📷 QR Code</button>
+    <button class="nav-tab" onclick="showPg('notifications',this)">🔔 Notifications</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="pg act" id="pg-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="sc-ico">👥</span>
+          <div class="sc-lbl">Total Users</div>
+          <div class="sc-val or" id="st-users">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="sc-ico">👑</span>
+          <div class="sc-lbl">Active VIP</div>
+          <div class="sc-val" id="st-vip">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="sc-ico">⏳</span>
+          <div class="sc-lbl">Pending Withdraws</div>
+          <div class="sc-val" id="st-pend">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="sc-ico">💰</span>
+          <div class="sc-lbl">VIP Requests</div>
+          <div class="sc-val or" id="st-vip-req">—</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="sec-hd"><h2>📈 <span>Recent Activity</span></h2></div>
+        <p style="color:var(--t3);font-size:13px;font-weight:700">Use the tabs above to manage VIP requests, withdrawals, users and more.</p>
+      </div>
+    </div>
+
+    <!-- ── VIP REQUESTS ── -->
+    <div class="pg" id="pg-vip-requests">
+      <div class="section">
+        <div class="sec-hd">
+          <h2>👑 <span>VIP Purchase Requests</span></h2>
+          <span style="font-size:13px;color:var(--t3);font-weight:700" id="vip-req-count">Loading...</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>UID-5</th><th>Email</th><th>Plan</th><th>Days</th><th>MB/day</th>
+              <th>Price</th><th>UTR</th><th>Date</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="vip-req-tbody">
+              <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--t3)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WITHDRAWALS ── -->
+    <div class="pg" id="pg-withdraws">
+      <div class="section">
+        <div class="sec-hd">
+          <h2>💳 <span>Withdrawal Requests</span></h2>
+          <span style="font-size:13px;color:var(--t3);font-weight:700" id="wd-count">Loading...</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>UID-5</th><th>Phone</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="wd-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--t3)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── USER MANAGEMENT ── -->
+    <div class="pg" id="pg-users">
+      <div class="section">
+        <div class="sec-hd"><h2>🔍 <span>Search User by UID-5</span></h2></div>
+        <div class="search-row">
+          <input type="text" id="search-uid5" placeholder="Enter 5-digit UID (e.g. 12345)"
+            maxlength="5" onkeydown="if(event.key==='Enter')searchUser()"/>
+          <button class="btn-search" id="search-btn" onclick="searchUser()">🔍 Search</button>
+        </div>
+
+        <div id="user-profile">
+          <div class="prof-grid">
+            <div class="prof-item"><label>UID-5</label><div class="pv" id="pu-uid5">—</div></div>
+            <div class="prof-item"><label>Email</label><div class="pv" id="pu-email" style="font-size:12px">—</div></div>
+            <div class="prof-item"><label>Phone</label><div class="pv" id="pu-phone">—</div></div>
+            <div class="prof-item"><label>Balance</label><div class="pv" id="pu-bal">—</div></div>
+            <div class="prof-item"><label>VIP Status</label><div class="pv" id="pu-vip">—</div></div>
+            <div class="prof-item"><label>VIP Expiry</label><div class="pv" id="pu-exp" style="font-size:12px">—</div></div>
+          </div>
+
+          <div class="acts-grid">
+            <div class="act-card">
+              <h4>➕ Add Balance</h4>
+              <div class="ir">
+                <input type="number" id="add-bal" placeholder="₹ Amount" min="0"/>
+                <button class="btn-act gr" onclick="addBal()">Add</button>
+              </div>
+            </div>
+            <div class="act-card">
+              <h4>➖ Subtract Balance</h4>
+              <div class="ir">
+                <input type="number" id="sub-bal" placeholder="₹ Amount" min="0"/>
+                <button class="btn-act rd" onclick="subBal()">Subtract</button>
+              </div>
+            </div>
+            <div class="act-card">
+              <h4>📱 Update Phone</h4>
+              <div class="ir">
+                <input type="tel" id="upd-phone" placeholder="New phone number"/>
+                <button class="btn-act" onclick="updPhone()">Save</button>
+              </div>
+            </div>
+            <div class="act-card">
+              <h4>⏰ Extend VIP Days</h4>
+              <div class="ir">
+                <input type="number" id="ext-days" placeholder="Days to add" min="1" max="30"/>
+                <button class="btn-act" onclick="extVip()">Extend</button>
+              </div>
+            </div>
+            <div class="act-card">
+              <h4>🚫 Cancel VIP</h4>
+              <button class="btn-act rd fw" onclick="cancelVip()">Cancel User's VIP</button>
+            </div>
+            <div class="act-card vip-acts">
+              <h4>👑 Activate / Override VIP</h4>
+              <div class="vip-fg">
+                <select id="vip-plan-sel" onchange="autoFill()">
+                  <option value="starter">Starter (3d/500MB)</option>
+                  <option value="gold">Gold (10d/1GB)</option>
+                  <option value="custom">Custom</option>
+                </select>
+                <input type="number" id="vip-days" placeholder="Days" min="1" max="30" value="3"/>
+                <input type="number" id="vip-mb" placeholder="MB/day" min="100" value="500"/>
+              </div>
+              <button class="btn-act fw" onclick="activateVip()">👑 Activate VIP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QR CODE SETTINGS ── -->
+    <div class="pg" id="pg-qr-settings">
+      <div class="section">
+        <div class="sec-hd"><h2>📷 <span>Payment QR Code</span></h2></div>
+        <div class="qr-preview">
+          <img id="admin-qr-preview" src="" alt="QR Preview" onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'><rect width=\'160\' height=\'160\' fill=\'%23f0f0f0\'/><text x=\'80\' y=\'85\' text-anchor=\'middle\' fill=\'%23999\' font-size=\'12\'>No QR Set</text></svg>'"/>
+          <p>Current payment QR code shown to users</p>
+        </div>
+        <div class="ig">
+          <label>New QR Code Image URL</label>
+          <input type="url" id="qr-url-inp" placeholder="https://example.com/your-qr.jpg"/>
+        </div>
+        <div style="font-size:12px;color:var(--t3);font-weight:700;margin-bottom:14px;background:#f8f8f8;border-radius:10px;padding:10px">
+          💡 Upload your QR image to Google Drive / ImgBB / any image host, paste the direct link above.
+        </div>
+        <button class="btn-prim" onclick="saveQr()">💾 Save QR Code URL</button>
+        <div id="qr-save-status" style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;display:none"></div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="pg" id="pg-notifications">
+      <div class="section">
+        <div class="sec-hd"><h2>🔔 <span>Send Notification</span></h2></div>
+
+        <div class="ig"><label>Target</label></div>
+        <div class="notif-target-toggle">
+          <button class="nt-btn act" id="nt-all" onclick="setNotifTarget('all')">📢 All Users</button>
+          <button class="nt-btn" id="nt-one" onclick="setNotifTarget('one')">👤 Specific User (UID-5)</button>
+        </div>
+        <div id="nt-uid-field" style="display:none">
+          <div class="ig">
+            <label>User UID-5</label>
+            <input type="text" id="notif-uid5" placeholder="5-digit UID" maxlength="5"/>
+          </div>
+        </div>
+
+        <div class="ig"><label>Title</label>
+          <input type="text" id="notif-title" placeholder="Notification title"/></div>
+        <div class="ig"><label>Message</label>
+          <textarea id="notif-msg" rows="3" placeholder="Your notification message..."></textarea></div>
+        <div class="ig"><label>Image URL (optional)</label>
+          <input type="url" id="notif-img-url" placeholder="https://example.com/image.jpg"/></div>
+        <div id="notif-img-preview" style="margin-bottom:14px;display:none">
+          <img id="notif-preview-img" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1.5px solid var(--bdr)" src="" alt="Preview"/>
+        </div>
+        <div style="font-size:12px;color:var(--t3);font-weight:700;margin-bottom:14px;background:#f8f8f8;border-radius:10px;padding:10px">
+          💡 Image URL: Upload to ImgBB / Google Drive / any host and paste the direct image link.
+        </div>
+        <button class="btn-prim" onclick="sendNotif()">🔔 Send Notification</button>
+        <div id="notif-status" style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;display:none"></div>
+      </div>
+
+      <!-- SENT NOTIFICATIONS -->
+      <div class="section">
+        <div class="sec-hd"><h2>📋 <span>Sent Notifications</span></h2></div>
+        <div id="sent-notifs-list"><div class="empty"><div class="ei">🔔</div><p>No notifications sent yet</p></div></div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end admin-pg -->
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore, doc, getDoc, updateDoc, setDoc, addDoc, getDocs,
+  collection, query, orderBy, onSnapshot, where, Timestamp,
+  serverTimestamp, getCountFromServer
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const ADMIN_EMAIL = 'kavitasushil825@gmail.com';
+
+const FC = {
+  apiKey:"AIzaSyCNSEggHTVLOA8J0tF1UgPu_pxRe2te2YA",
+  authDomain:"jadu-data-sell.firebaseapp.com",
+  projectId:"jadu-data-sell",
+  storageBucket:"jadu-data-sell.firebasestorage.app",
+  messagingSenderId:"381051031306",
+  appId:"1:381051031306:web:31fc77b423454fb2e634f3"
+};
+const app  = initializeApp(FC);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+let selUid = null, selUserData = null, notifTarget = 'all';
+let unsubVip=null, unsubWd=null, unsubNotifs=null;
+
+const $ = id => document.getElementById(id);
+const td = v => { if(!v) return new Date(0); return v.toDate ? v.toDate() : new Date(v); };
+const fmtDt = v => { try { return (v?.toDate ? v.toDate() : new Date(v)).toLocaleString(); } catch(e){return '—';} };
+const fmtMB = mb => mb >= 1024 ? (mb/1024).toFixed(1)+'GB' : mb+'MB';
+
+function showToast(msg,type='') {
+  const t=$('toast'); t.textContent=msg;
+  t.className=`toast show${type?' t'+type:''}`;
+  setTimeout(()=>{t.className='toast';},3500);
+}
+
+/* ── PAGE NAV ── */
+window.showPg = (name, btn) => {
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('act'));
+  $('pg-'+name).classList.add('act');
+  btn.classList.add('act');
+};
+
+/* ── ADMIN LOGIN ── */
+window.adminLogin = async () => {
+  const email = $('a-email').value.trim().toLowerCase();
+  const pass  = $('a-pass').value;
+  clearErr();
+  if (!email||!pass) return showErr('Fill all fields');
+  if (email !== ADMIN_EMAIL.toLowerCase()) return showErr('Not authorized as admin');
+  const btn=$('a-login-btn');
+  btn.innerHTML='<span class="spin"></span>Logging in...'; btn.disabled=true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    const m = {'auth/wrong-password':'Wrong password','auth/invalid-credential':'Wrong credentials',
+      'auth/user-not-found':'Account not found','auth/too-many-requests':'Too many attempts'}[e.code]||'Login failed';
+    showErr(m); btn.innerHTML='Login to Admin'; btn.disabled=false;
+  }
+};
+
+window.adminLogout = async () => {
+  [unsubVip,unsubWd,unsubNotifs].forEach(u=>{if(u)u();});
+  await signOut(auth);
+};
+
+/* ── AUTH STATE ── */
+onAuthStateChanged(auth, user => {
+  if (user && user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()) {
+    $('auth-pg').style.display='none';
+    $('admin-pg').style.display='block';
+    loadDashboard();
+    listenVipRequests();
+    listenWithdraws();
+    listenSentNotifs();
+    loadQrPreview();
+  } else if (user) {
+    signOut(auth); showErr('Not an admin account');
+  } else {
+    $('auth-pg').style.display='flex';
+    $('admin-pg').style.display='none';
+    const b=$('a-login-btn'); if(b){b.innerHTML='Login to Admin';b.disabled=false;}
+  }
+});
+
+/* ── DASHBOARD ── */
+async function loadDashboard() {
+  try {
+    const usersSnap = await getDocs(collection(db,'users'));
+    let total=0, vipC=0;
+    usersSnap.forEach(d=>{ total++; const u=d.data();
+      if(u.vip&&u.vipEndDate&&new Date()<td(u.vipEndDate)) vipC++;
+    });
+    $('st-users').textContent=total;
+    $('st-vip').textContent=vipC;
+
+    // Pending withdraws count
+    const wSnap=await getDocs(query(collection(db,'withdraws'),where('status','==','pending')));
+    $('st-pend').textContent=wSnap.size;
+
+    // VIP requests count
+    const vSnap=await getDocs(query(collection(db,'vipRequests'),where('status','==','pending')));
+    $('st-vip-req').textContent=vSnap.size;
+  } catch(e){console.error(e);}
+}
+
+/* ── VIP REQUESTS ── */
+function listenVipRequests() {
+  const q=query(collection(db,'vipRequests'),orderBy('createdAt','desc'));
+  unsubVip=onSnapshot(q,snap=>{
+    let pend=0;
+    const tb=$('vip-req-tbody');
+    if(snap.empty){
+      tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--t3)">No VIP requests yet</td></tr>';
+      $('vip-req-count').textContent='0 requests'; return;
+    }
+    tb.innerHTML=snap.docs.map(d=>{
+      const v=d.data(); if(v.status==='pending') pend++;
+      const ip=v.status==='pending';
+      return `<tr>
+        <td class="mono">${v.uid5||'—'}</td>
+        <td style="font-size:11px">${v.email||'—'}</td>
+        <td><span style="font-weight:800">${v.planLabel||v.plan}</span></td>
+        <td>${v.days||'—'}d</td>
+        <td>${fmtMB(v.limitMB||500)}</td>
+        <td style="font-weight:800">₹${v.price||'—'}</td>
+        <td class="mono" style="font-size:11px">${v.utr||'—'}</td>
+        <td style="font-size:11px">${fmtDt(v.createdAt)}</td>
+        <td><span class="st-badge st-${v.status}">${v.status}</span></td>
+        <td><div class="act-btns">
+          <button class="btn-approve" ${ip?'':'disabled'} onclick="approveVip('${d.id}','${v.uid}',${v.days},${v.limitMB||500},'${v.plan}','${v.planLabel}')">✔ Approve</button>
+          <button class="btn-reject" ${ip?'':'disabled'} onclick="rejectVip('${d.id}')">✖ Reject</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+    $('vip-req-count').textContent=`${snap.docs.length} total · ${pend} pending`;
+    $('st-vip-req').textContent=pend;
+  });
+}
+
+window.approveVip = async (reqId, uid, days, limitMB, plan, planLabel) => {
+  if (!confirm(`Approve VIP for ${days} days, ${fmtMB(limitMB)}/day?`)) return;
+  try {
+    const startDate=new Date(), endDate=new Date();
+    endDate.setDate(endDate.getDate()+days);
+    await updateDoc(doc(db,'users',uid),{
+      vip:true, vipPlan:plan, vipDailyLimitMB:limitMB,
+      vipStartDate:Timestamp.fromDate(startDate),
+      vipEndDate:Timestamp.fromDate(endDate),
+      todayUsedMB:0   // reset daily MB on VIP activation
+    });
+    await addDoc(collection(db,'users',uid,'vipHistory'),{
+      plan,planLabel,days,limitMB,
+      startDate:Timestamp.fromDate(startDate),
+      endDate:Timestamp.fromDate(endDate),
+      purchasedAt:serverTimestamp()
+    });
+    await updateDoc(doc(db,'vipRequests',reqId),{status:'success',approvedAt:serverTimestamp()});
+    loadDashboard(); showToast('✅ VIP approved!','s');
+  } catch(e){console.error(e);showToast('Failed','e');}
+};
+
+window.rejectVip = async (reqId) => {
+  if (!confirm('Reject this VIP request?')) return;
+  try {
+    await updateDoc(doc(db,'vipRequests',reqId),{status:'rejected'});
+    showToast('VIP request rejected','s');
+  } catch(e){showToast('Failed','e');}
+};
+
+/* ── WITHDRAWALS ── */
+function listenWithdraws() {
+  const q=query(collection(db,'withdraws'),orderBy('timestamp','desc'));
+  unsubWd=onSnapshot(q,snap=>{
+    let pend=0;
+    const tb=$('wd-tbody');
+    if(snap.empty){
+      tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--t3)">No withdrawals yet</td></tr>';
+      $('wd-count').textContent='0'; $('st-pend').textContent='0'; return;
+    }
+    tb.innerHTML=snap.docs.map(d=>{
+      const v=d.data(); if(v.status==='pending') pend++;
+      const ip=v.status==='pending';
+      return `<tr>
+        <td class="mono">${v.uid5||'—'}</td>
+        <td>${v.phone||'—'}</td>
+        <td style="font-weight:800;font-family:'JetBrains Mono',monospace">₹${(v.amount||0).toFixed(2)}</td>
+        <td style="font-size:11px">${fmtDt(v.timestamp)}</td>
+        <td><span class="st-badge st-${v.status}">${v.status}</span></td>
+        <td><div class="act-btns">
+          <button class="btn-approve" ${ip?'':'disabled'} onclick="approveWd('${d.id}','${v.uid}',${v.amount||0})">✔ Approve</button>
+          <button class="btn-reject" ${ip?'':'disabled'} onclick="rejectWd('${d.id}')">✖ Reject</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+    $('wd-count').textContent=`${snap.docs.length} total · ${pend} pending`;
+    $('st-pend').textContent=pend;
+  });
+}
+
+window.approveWd = async (wdId, uid, amount) => {
+  if (!confirm(`Approve ₹${Number(amount).toFixed(2)} withdrawal?`)) return;
+  try {
+    const snap=await getDoc(doc(db,'users',uid));
+    if (!snap.exists()) return showToast('User not found','e');
+    const newBal=Math.max(0,+((snap.data().balance||0)-amount).toFixed(2));
+    await updateDoc(doc(db,'users',uid),{balance:newBal});
+    await updateDoc(doc(db,'withdraws',wdId),{status:'success',approvedAt:serverTimestamp()});
+    loadDashboard(); showToast('✅ Withdrawal approved!','s');
+  } catch(e){console.error(e);showToast('Failed','e');}
+};
+
+window.rejectWd = async (wdId) => {
+  if (!confirm('Reject this withdrawal?')) return;
+  try { await updateDoc(doc(db,'withdraws',wdId),{status:'rejected'}); showToast('Rejected','s'); }
+  catch(e){showToast('Failed','e');}
+};
+
+/* ── USER SEARCH (by UID-5) ── */
+window.searchUser = async () => {
+  const uid5=$('search-uid5').value.trim();
+  if (!uid5||uid5.length!==5) return showToast('Enter 5-digit UID','e');
+  const btn=$('search-btn');
+  btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+  try {
+    const q=query(collection(db,'users'),where('uid5','==',uid5));
+    const snap=await getDocs(q);
+    if (snap.empty) { showToast('User not found','e'); $('user-profile').style.display='none'; }
+    else {
+      const docSnap=snap.docs[0];
+      selUid=docSnap.id; selUserData=docSnap.data();
+      renderProfile(selUserData);
+      $('user-profile').style.display='block';
+    }
+  } catch(e){console.error(e);showToast('Search failed','e');}
+  btn.innerHTML='🔍 Search'; btn.disabled=false;
+};
+
+function renderProfile(d) {
+  $('pu-uid5').textContent=d.uid5||'—';
+  $('pu-email').textContent=d.email||'—';
+  $('pu-phone').textContent=d.phone||'—';
+  $('pu-bal').textContent='₹'+(d.balance||0).toFixed(2);
+  const va=d.vip&&d.vipEndDate&&new Date()<td(d.vipEndDate);
+  $('pu-vip').innerHTML=va
+    ?`<span style="background:var(--pale);color:var(--or);padding:3px 9px;border-radius:8px;font-size:12px">👑 Active</span>`
+    :`<span style="color:var(--t3)">None</span>`;
+  $('pu-exp').textContent=(d.vipEndDate)?td(d.vipEndDate).toLocaleDateString():'—';
+  if(d.phone) $('upd-phone').value=d.phone;
+}
+
+/* ── USER ACTIONS ── */
+window.addBal = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  const amt=parseFloat($('add-bal').value);
+  if (!amt||amt<=0) return showToast('Enter valid amount','e');
+  try {
+    const snap=await getDoc(doc(db,'users',selUid));
+    await updateDoc(doc(db,'users',selUid),{balance:+((snap.data().balance||0)+amt).toFixed(2)});
+    showToast(`₹${amt} added!`,'s'); $('add-bal').value=''; await refreshUser();
+  } catch(e){showToast('Failed','e');}
+};
+
+window.subBal = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  const amt=parseFloat($('sub-bal').value);
+  if (!amt||amt<=0) return showToast('Enter valid amount','e');
+  try {
+    const snap=await getDoc(doc(db,'users',selUid));
+    await updateDoc(doc(db,'users',selUid),{balance:Math.max(0,+((snap.data().balance||0)-amt).toFixed(2))});
+    showToast(`₹${amt} subtracted!`,'s'); $('sub-bal').value=''; await refreshUser();
+  } catch(e){showToast('Failed','e');}
+};
+
+window.updPhone = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  const p=$('upd-phone').value.trim();
+  if (!p) return showToast('Enter phone','e');
+  try { await updateDoc(doc(db,'users',selUid),{phone:p}); showToast('Phone updated!','s'); await refreshUser(); }
+  catch(e){showToast('Failed','e');}
+};
+
+window.cancelVip = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  if (!confirm('Cancel VIP?')) return;
+  try { await updateDoc(doc(db,'users',selUid),{vip:false,vipPlan:'',vipDailyLimitMB:0}); showToast('VIP cancelled','s'); await refreshUser(); }
+  catch(e){showToast('Failed','e');}
+};
+
+window.extVip = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  const days=parseInt($('ext-days').value);
+  if (!days||days<1) return showToast('Enter valid days','e');
+  try {
+    const snap=await getDoc(doc(db,'users',selUid));
+    const d=snap.data();
+    let end=d.vipEndDate?td(d.vipEndDate):new Date();
+    if(end<new Date()) end=new Date();
+    end.setDate(end.getDate()+days);
+    await updateDoc(doc(db,'users',selUid),{vip:true,vipEndDate:Timestamp.fromDate(end)});
+    showToast(`VIP extended ${days} days!`,'s'); $('ext-days').value=''; await refreshUser();
+  } catch(e){showToast('Failed','e');}
+};
+
+window.activateVip = async () => {
+  if (!selUid) return showToast('Search user first','e');
+  const plan=$('vip-plan-sel').value;
+  const days=parseInt($('vip-days').value)||3;
+  const mb=parseInt($('vip-mb').value)||500;
+  const start=new Date(), end=new Date();
+  end.setDate(end.getDate()+Math.min(30,days));
+  try {
+    await updateDoc(doc(db,'users',selUid),{
+      vip:true,vipPlan:plan,vipDailyLimitMB:mb,
+      vipStartDate:Timestamp.fromDate(start),vipEndDate:Timestamp.fromDate(end),
+      todayUsedMB:0   // reset daily MB
+    });
+    showToast('👑 VIP activated!','s'); await refreshUser();
+  } catch(e){showToast('Failed','e');}
+};
+
+window.autoFill = () => {
+  const p=$('vip-plan-sel').value;
+  if(p==='starter'){$('vip-days').value=3;$('vip-mb').value=500;}
+  else if(p==='gold'){$('vip-days').value=10;$('vip-mb').value=1024;}
+};
+
+async function refreshUser() {
+  if (!selUid) return;
+  const snap=await getDoc(doc(db,'users',selUid));
+  if(snap.exists()){selUserData=snap.data();renderProfile(selUserData);}
+  loadDashboard();
+}
+
+/* ── QR SETTINGS ── */
+async function loadQrPreview() {
+  try {
+    const snap=await getDoc(doc(db,'settings','qrCode'));
+    if(snap.exists()&&snap.data().url) {
+      const url=snap.data().url;
+      $('admin-qr-preview').src=url;
+      $('qr-url-inp').value=url;
+    }
+  } catch(e){console.error(e);}
+}
+
+window.saveQr = async () => {
+  const url=$('qr-url-inp').value.trim();
+  if (!url) return showToast('Enter image URL','e');
+  try {
+    await setDoc(doc(db,'settings','qrCode'),{url,updatedAt:serverTimestamp()});
+    $('admin-qr-preview').src=url;
+    const st=$('qr-save-status');
+    st.textContent='✅ QR code saved! Users will see new QR on next purchase.';
+    st.style.color='var(--gr)'; st.style.display='block';
+    showToast('QR saved!','s');
+  } catch(e){console.error(e);showToast('Failed to save QR','e');}
+};
+
+/* ── NOTIFICATIONS ── */
+window.setNotifTarget = (t) => {
+  notifTarget=t;
+  $('nt-all').classList.toggle('act',t==='all');
+  $('nt-one').classList.toggle('act',t==='one');
+  $('nt-uid-field').style.display=t==='one'?'block':'none';
+};
+
+// Live image preview
+$('notif-img-url').addEventListener('input', function() {
+  const url=this.value.trim();
+  if(url){
+    $('notif-preview-img').src=url;
+    $('notif-img-preview').style.display='block';
+  } else {
+    $('notif-img-preview').style.display='none';
+  }
+});
+
+window.sendNotif = async () => {
+  const title=$('notif-title').value.trim();
+  const message=$('notif-msg').value.trim();
+  const imageUrl=$('notif-img-url').value.trim();
+  if (!title||!message) return showToast('Enter title and message','e');
+
+  let targetUid='all';
+  if (notifTarget==='one') {
+    const uid5=$('notif-uid5').value.trim();
+    if (!uid5||uid5.length!==5) return showToast('Enter valid 5-digit UID','e');
+    // Find user UID from uid5
+    try {
+      const q=query(collection(db,'users'),where('uid5','==',uid5));
+      const snap=await getDocs(q);
+      if(snap.empty) return showToast('User not found','e');
+      targetUid=snap.docs[0].id;
+    } catch(e){ return showToast('User lookup failed','e'); }
+  }
+
+  const btn=document.querySelector('#pg-notifications .btn-prim');
+  btn.innerHTML='<span class="spin"></span>Sending...'; btn.disabled=true;
+  try {
+    await addDoc(collection(db,'notifications'),{
+      title, message, imageUrl:imageUrl||'', targetUid,
+      createdAt:serverTimestamp()
+    });
+    const st=$('notif-status');
+    st.textContent=`✅ Notification sent to ${notifTarget==='all'?'all users':'UID '+$('notif-uid5').value}!`;
+    st.style.color='var(--gr)'; st.style.display='block';
+    $('notif-title').value=''; $('notif-msg').value=''; $('notif-img-url').value='';
+    $('notif-img-preview').style.display='none';
+    showToast('Notification sent!','s');
+  } catch(e){console.error(e);showToast('Failed','e');}
+  btn.innerHTML='🔔 Send Notification'; btn.disabled=false;
+};
+
+function listenSentNotifs() {
+  const q=query(collection(db,'notifications'),orderBy('createdAt','desc'));
+  unsubNotifs=onSnapshot(q,snap=>{
+    const c=$('sent-notifs-list');
+    if(snap.empty){c.innerHTML='<div class="empty"><div class="ei">🔔</div><p>No notifications sent yet</p></div>';return;}
+    c.innerHTML=snap.docs.map(d=>{
+      const n=d.data();
+      return `<div style="background:#f8f8f8;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start">
+        ${n.imageUrl?`<img src="${n.imageUrl}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>`:'<div style="width:52px;height:52px;background:#e0e0e0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">📢</div>'}
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:800">${n.title}</div>
+          <div style="font-size:12px;color:var(--t2);margin:3px 0">${n.message}</div>
+          <div style="font-size:11px;color:var(--t3);font-weight:700">${fmtDt(n.createdAt)} · To: ${n.targetUid==='all'?'All Users':'UID specific'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function showErr(m){const e=$('a-err');e.textContent=m;e.style.display='block';}
+function clearErr(){const e=$('a-err');e.textContent='';e.style.display='none';}
+</script>
+</body>
+  </html>
